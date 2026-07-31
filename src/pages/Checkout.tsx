@@ -1,0 +1,895 @@
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate, Link } from '@/lib/router';
+import { supabase } from '@/integrations/supabase/client';
+import { createPayment } from '@/lib/payments';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { useCartStore } from '@/stores/cartStore';
+import { formatPrice } from '@/lib/shopify';
+import { Logo } from '@/components/store/Logo';
+import newLogo from '@/assets/logo.svg';
+import { Lock, ChevronLeft, ChevronRight, Tag, X, Plus, Minus } from 'lucide-react';
+import { toast } from 'sonner';
+import { CheckoutProgress } from '@/components/checkout/CheckoutProgress';
+import { StepPersonalData } from '@/components/checkout/StepPersonalData';
+import { StepShipping, type ShippingOption } from '@/components/checkout/StepShipping';
+import { StepPayment, type CardData } from '@/components/checkout/StepPayment';
+import { NavigationLoader } from '@/components/NavigationLoader';
+import { PixLoadingOverlay } from '@/components/checkout/PixLoadingOverlay';
+import { PixResultScreen } from '@/components/checkout/PixResultScreen';
+import { CheckoutReviews } from '@/components/checkout/CheckoutReviews';
+import { trackTikTokPurchase, trackTikTokInitiateCheckout, trackTikTokAddPaymentInfo, trackTikTokCompletePayment } from '@/lib/tiktokEvents';
+
+interface CustomerData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  cpf: string;
+  cep: string;
+  street: string;
+  number: string;
+  complement: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+}
+
+interface FieldErrors {
+  firstName?: boolean;
+  email?: boolean;
+  phone?: boolean;
+  cpf?: boolean;
+  cep?: boolean;
+  street?: boolean;
+  number?: boolean;
+  neighborhood?: boolean;
+  city?: boolean;
+  state?: boolean;
+}
+
+export default function Checkout() {
+  const navigate = useNavigate();
+  const { items, getTotalPrice, getTotalItems, updateQuantity, removeItem, clearCart } = useCartStore();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isNavigating, setIsNavigating] = useState(false);
+  const [loadingCep, setLoadingCep] = useState(false);
+  const [deliveryEstimate, setDeliveryEstimate] = useState<{
+    dateStart: string;
+    dateEnd: string;
+  } | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<'credit' | 'pix'>('pix');
+  const [isPixLoading, setIsPixLoading] = useState(false);
+  const [pixResult, setPixResult] = useState<{ qrCodeBase64: string; copyPaste: string; saleId?: string } | null>(null);
+  const [couponCode, setCouponCode] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<string | null>(null);
+  const [couponManuallyRemoved, setCouponManuallyRemoved] = useState(false);
+  const [couponError, setCouponError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [selectedShipping, setSelectedShipping] = useState<ShippingOption>('free');
+  const [step1FormVisible, setStep1FormVisible] = useState(false);
+  const [customerData, setCustomerData] = useState<CustomerData>({
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    cpf: '',
+    cep: '',
+    street: '',
+    number: '',
+    complement: '',
+    neighborhood: '',
+    city: '',
+    state: '',
+  });
+
+
+
+  // Redirect if cart is empty
+  useEffect(() => {
+    if (items.length === 0) {
+      navigate('/');
+    }
+  }, [items, navigate]);
+
+  // Auto-apply DEMOCRATA15 coupon (15% de desconto) se não removido manualmente
+  useEffect(() => {
+    if (!appliedCoupon && !couponManuallyRemoved) {
+      setAppliedCoupon('DAFITI15');
+    }
+  }, [items, appliedCoupon, couponManuallyRemoved]);
+
+  const totalItems = getTotalItems();
+  const subtotal = getTotalPrice();
+  const hasFreeShipping = true;
+  const shippingCost = 0;
+  
+  // Cupom DAFITI15: 15%
+  const isDevCoupon = appliedCoupon === 'BRASIL22';
+  const discount = isDevCoupon ? 0
+    : appliedCoupon === 'DAFITI15' ? subtotal * 0.15
+    : 0;
+  const totalPrice = isDevCoupon ? 1.00 : (subtotal - discount + shippingCost);
+
+  const handleApplyCoupon = () => {
+    setCouponError('');
+    const code = couponCode.toUpperCase().trim();
+
+    if (code === 'DEMOCRATA15') {
+      setAppliedCoupon('DAFITI15');
+      setCouponCode('');
+      toast.success('Cupom DAFITI15 aplicado! 15% de desconto.');
+    } else if (code === 'BRASIL22') {
+      setAppliedCoupon('BRASIL22');
+      setCouponCode('');
+      toast.success('Cupom aplicado com sucesso!');
+    } else if (code !== '') {
+      setCouponError('Cupom inválido');
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponManuallyRemoved(true);
+    setCouponError('');
+    toast.info('Cupom removido');
+  };
+
+  const formatCpf = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 3) return numbers;
+    if (numbers.length <= 6) return `${numbers.slice(0, 3)}.${numbers.slice(3)}`;
+    if (numbers.length <= 9) return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6)}`;
+    return `${numbers.slice(0, 3)}.${numbers.slice(3, 6)}.${numbers.slice(6, 9)}-${numbers.slice(9, 11)}`;
+  };
+
+  const formatPhone = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 2) return numbers;
+    if (numbers.length <= 7) return `(${numbers.slice(0, 2)}) ${numbers.slice(2)}`;
+    return `(${numbers.slice(0, 2)}) ${numbers.slice(2, 7)}-${numbers.slice(7, 11)}`;
+  };
+
+  const formatCep = (value: string) => {
+    const numbers = value.replace(/\D/g, '');
+    if (numbers.length <= 5) return numbers;
+    return `${numbers.slice(0, 5)}-${numbers.slice(5, 8)}`;
+  };
+
+  const handleInputChange = (field: keyof CustomerData, value: string) => {
+    let formattedValue = value;
+    
+    if (field === 'cpf') {
+      formattedValue = formatCpf(value);
+    } else if (field === 'phone') {
+      formattedValue = formatPhone(value);
+    } else if (field === 'cep') {
+      formattedValue = formatCep(value);
+    }
+    
+    setCustomerData(prev => ({ ...prev, [field]: formattedValue }));
+    // Limpa o erro do campo quando o usuário começa a digitar
+    if (fieldErrors[field as keyof FieldErrors]) {
+      setFieldErrors(prev => ({ ...prev, [field]: false }));
+    }
+  };
+
+  const calculateDeliveryDates = () => {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() + 9);
+    const endDate = new Date();
+    endDate.setDate(endDate.getDate() + 12);
+    
+    const formatDate = (date: Date) => {
+      return date.toLocaleDateString('pt-BR', {
+        day: 'numeric',
+        month: 'short'
+      });
+    };
+    
+    return {
+      dateStart: formatDate(startDate),
+      dateEnd: formatDate(endDate)
+    };
+  };
+
+  const fetchAddressByCep = async () => {
+    const cleanCep = customerData.cep.replace(/\D/g, '');
+    if (cleanCep.length !== 8) return;
+
+    setLoadingCep(true);
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+      const data = await response.json();
+      
+      if (!data.erro) {
+        setCustomerData(prev => ({
+          ...prev,
+          street: data.logradouro || '',
+          neighborhood: data.bairro || '',
+          city: data.localidade || '',
+          state: data.uf || '',
+        }));
+        setDeliveryEstimate(calculateDeliveryDates());
+      } else {
+        setDeliveryEstimate(null);
+      }
+    } catch (error) {
+      console.error('Error fetching CEP:', error);
+      setDeliveryEstimate(null);
+    } finally {
+      setLoadingCep(false);
+    }
+  };
+
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email.trim());
+  };
+
+  const validateCpf = (cpf: string): boolean => {
+    const cleanCpf = cpf.replace(/\D/g, '');
+    
+    if (cleanCpf.length !== 11) return false;
+    
+    // Check if all digits are the same
+    if (/^(\d)\1+$/.test(cleanCpf)) return false;
+    
+    // Validate first check digit
+    let sum = 0;
+    for (let i = 0; i < 9; i++) {
+      sum += parseInt(cleanCpf.charAt(i)) * (10 - i);
+    }
+    let remainder = (sum * 10) % 11;
+    if (remainder === 10 || remainder === 11) remainder = 0;
+    if (remainder !== parseInt(cleanCpf.charAt(9))) return false;
+    
+    // Validate second check digit
+    sum = 0;
+    for (let i = 0; i < 10; i++) {
+      sum += parseInt(cleanCpf.charAt(i)) * (11 - i);
+    }
+    remainder = (sum * 10) % 11;
+    if (remainder === 10 || remainder === 11) remainder = 0;
+    if (remainder !== parseInt(cleanCpf.charAt(10))) return false;
+    
+    return true;
+  };
+
+  const validateStep1 = (): boolean => {
+    const errors: FieldErrors = {};
+    let isValid = true;
+
+    if (!customerData.firstName.trim() || customerData.firstName.trim().split(' ').length < 2) {
+      errors.firstName = true;
+      isValid = false;
+    }
+    if (!validateEmail(customerData.email)) {
+      errors.email = true;
+      isValid = false;
+    }
+    if (customerData.phone.replace(/\D/g, '').length < 10) {
+      errors.phone = true;
+      isValid = false;
+    }
+    if (!validateCpf(customerData.cpf)) {
+      errors.cpf = true;
+      isValid = false;
+    }
+
+    setFieldErrors(errors);
+    if (!isValid) {
+      toast.error('Por favor, preencha todos os campos corretamente');
+    }
+    return isValid;
+  };
+
+  const validateStep2 = (): boolean => {
+    const errors: FieldErrors = {};
+    let isValid = true;
+
+    if (customerData.cep.replace(/\D/g, '').length !== 8) {
+      errors.cep = true;
+      isValid = false;
+    }
+    if (!customerData.street.trim()) {
+      errors.street = true;
+      isValid = false;
+    }
+    if (!customerData.number.trim()) {
+      errors.number = true;
+      isValid = false;
+    }
+    if (!customerData.neighborhood.trim()) {
+      errors.neighborhood = true;
+      isValid = false;
+    }
+    if (!customerData.city.trim()) {
+      errors.city = true;
+      isValid = false;
+    }
+    if (!customerData.state.trim()) {
+      errors.state = true;
+      isValid = false;
+    }
+
+    setFieldErrors(errors);
+    if (!isValid) {
+      toast.error('Por favor, preencha todos os campos corretamente');
+    }
+    return isValid;
+  };
+
+  const handleNextStep = () => {
+    if (currentStep === 1 && !validateStep1()) return;
+    if (currentStep === 2 && !validateStep2()) return;
+    
+    if (currentStep < 3) {
+      const nextStep = currentStep + 1;
+      setCurrentStep(nextStep);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const contents = items.map(item => ({
+        content_id: item.variantId,
+        content_name: item.product.node.title,
+        quantity: item.quantity,
+        price: parseFloat(item.price.amount),
+      }));
+
+      // Fire InitiateCheckout when leaving step 1 (entering checkout flow)
+      if (nextStep === 2) {
+        trackTikTokInitiateCheckout(getTotalPrice(), getTotalItems(), contents);
+      }
+
+      // Fire AddPaymentInfo when reaching payment step (step 3)
+      if (nextStep === 3) {
+        trackTikTokAddPaymentInfo(totalPrice, paymentMethod, contents);
+      }
+    }
+  };
+
+
+  const handlePrevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(prev => prev - 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const sendOrderToShopify = async (orderItems: typeof items, orderDiscount: number, orderShippingCost: number, orderPaymentMethod: string, orderIdStr: string) => {
+    try {
+      const { data, error } = await supabase.functions.invoke('create-shopify-order', {
+        body: {
+          items: orderItems.map(item => ({
+            title: item.product.node.title,
+            quantity: item.quantity,
+            price: item.price.amount,
+            variantId: item.variantId,
+          })),
+          customer: {
+            name: customerData.firstName.trim(),
+            email: customerData.email,
+            phone: customerData.phone,
+          },
+          shipping: {
+            street: customerData.street,
+            number: customerData.number,
+            complement: customerData.complement,
+            neighborhood: customerData.neighborhood,
+            city: customerData.city,
+            state: customerData.state,
+            cep: customerData.cep,
+          },
+          paymentMethod: orderPaymentMethod,
+          discount: orderDiscount,
+          shippingCost: orderShippingCost,
+          orderId: orderIdStr,
+        },
+      });
+      if (error) {
+        console.error('Shopify order error:', error);
+      } else {
+        console.log('Shopify order created:', data);
+      }
+    } catch (err) {
+      console.error('Failed to send order to Shopify:', err);
+    }
+  };
+
+  const handleSubmitOrder = async (cardData?: CardData) => {
+    setIsLoading(true);
+    if (paymentMethod === 'pix') setIsPixLoading(true);
+    
+    try {
+      // BlackCat API expects values in centavos
+      const amountInCentavos = Math.round(totalPrice * 100);
+
+      // Calculate discounted unit price proportionally so items sum matches total
+      const rawSubtotal = items.reduce((acc, item) => acc + parseFloat(item.price.amount) * item.quantity, 0);
+      const discountRatio = rawSubtotal > 0 ? (subtotal - discount) / rawSubtotal : 1;
+
+      const apiItems = items.map((item) => ({
+        title: item.product.node.title,
+        unitPrice: Math.round(parseFloat(item.price.amount) * discountRatio * 100),
+        quantity: item.quantity,
+      }));
+
+      const customer = {
+        name: customerData.firstName.trim(),
+        email: customerData.email,
+        document: customerData.cpf.replace(/\D/g, ''),
+        phone: customerData.phone.replace(/\D/g, ''),
+      };
+
+      const shipping = {
+        street: customerData.street,
+        number: customerData.number,
+        complement: customerData.complement || '',
+        neighborhood: customerData.neighborhood,
+        city: customerData.city,
+        state: customerData.state,
+        zipCode: customerData.cep.replace(/\D/g, ''),
+      };
+
+      const paymentPayload: Record<string, unknown> = {
+        amount: amountInCentavos,
+        paymentMethod: paymentMethod === 'credit' ? 'credit_card' : 'pix',
+        items: apiItems,
+        customer,
+        shipping,
+        externalRef: `ORDER-${Date.now()}`,
+      };
+
+      if (paymentMethod === 'credit' && cardData) {
+        const [expiryMonth, expiryYear] = (cardData.cardExpiry || '').split('/');
+        paymentPayload.card = {
+          number: cardData.cardNumber.replace(/\s/g, ''),
+          holderName: cardData.cardName,
+          expirationMonth: expiryMonth || '',
+          expirationYear: expiryYear ? `20${expiryYear}` : '',
+          cvv: cardData.cardCvv,
+          installments: parseInt(cardData.installments) || 1,
+        };
+        // Device info for 3DS
+        paymentPayload.device = {
+          http_browser_language: navigator.language || 'pt-BR',
+          http_browser_color_depth: screen.colorDepth || 24,
+          http_browser_screen_height: screen.height || 1080,
+          http_browser_screen_width: screen.width || 1920,
+          http_browser_time_difference: new Date().getTimezoneOffset(),
+          http_browser_java_enabled: false,
+          http_browser_javascript_enabled: true,
+          user_agent: navigator.userAgent,
+        };
+      }
+
+      const { data, error } = await createPayment(paymentPayload);
+
+      if (error) {
+        console.error('Payment error:', error);
+        toast.error('Erro ao processar pagamento. Tente novamente.');
+        return;
+      }
+
+      if (data && !data.success) {
+        toast.error(data.message || 'Erro ao processar pagamento.');
+        return;
+      }
+
+      console.log('Payment response:', data);
+
+      if (paymentMethod === 'pix' && data?.data?.paymentData) {
+        const pixData = data.data.paymentData;
+        setIsPixLoading(false);
+
+        // Save order data for thank you page
+        const orderData = {
+          items: items.map(item => ({
+            title: item.product.node.title,
+            quantity: item.quantity,
+            price: item.price.amount,
+            image: item.product.node.images?.edges?.[0]?.node?.url || '',
+            variant: item.selectedOptions.map(o => o.value).join(' / '),
+          })),
+          subtotal,
+          discount,
+          shippingCost,
+          total: totalPrice,
+          coupon: appliedCoupon,
+          customer: {
+            name: customerData.firstName.trim(),
+            email: customerData.email,
+            phone: customerData.phone,
+          },
+          shipping: {
+            street: customerData.street,
+            number: customerData.number,
+            complement: customerData.complement,
+            neighborhood: customerData.neighborhood,
+            city: customerData.city,
+            state: customerData.state,
+            cep: customerData.cep,
+          },
+          paymentMethod: 'PIX',
+          orderId: `#${Date.now().toString().slice(-6)}`,
+          deliveryEstimate,
+        };
+        localStorage.setItem('lastOrder', JSON.stringify(orderData));
+
+        // 🔥 Fire AddPaymentInfo (user selected PIX and submitted)
+        trackTikTokAddPaymentInfo(
+          totalPrice,
+          'pix',
+          items.map(item => ({
+            content_id: item.variantId,
+            content_name: item.product.node.title,
+            quantity: item.quantity,
+            price: parseFloat(item.price.amount),
+          }))
+        );
+
+        // 🔥 Fire PlaceAnOrder + CompletePayment for PIX
+        trackTikTokPurchase(
+          orderData.orderId,
+          totalPrice,
+          items.map(item => ({
+            variantId: item.variantId,
+            title: item.product.node.title,
+            quantity: item.quantity,
+            price: item.price.amount,
+          })),
+          customerData.email,
+          customerData.phone
+        );
+
+        // Send order to Shopify (don't block the PIX flow)
+        sendOrderToShopify(items, discount, shippingCost, 'PIX', orderData.orderId);
+
+        setPixResult({
+          qrCodeBase64: pixData.qrCodeBase64 || pixData.qrCodeUrl || '',
+          copyPaste: pixData.copyPaste || pixData.qrCode || '',
+          saleId: data.data?.transactionId || data.data?.id || data.data?.saleId || '',
+        });
+      } else if (paymentMethod === 'credit' && data?.success) {
+        // Save order data for thank you page
+        const orderData = {
+          items: items.map(item => ({
+            title: item.product.node.title,
+            quantity: item.quantity,
+            price: item.price.amount,
+            image: item.product.node.images?.edges?.[0]?.node?.url || '',
+            variant: item.selectedOptions.map(o => o.value).join(' / '),
+          })),
+          subtotal,
+          discount,
+          shippingCost,
+          total: totalPrice,
+          coupon: appliedCoupon,
+          customer: {
+            name: customerData.firstName.trim(),
+            email: customerData.email,
+            phone: customerData.phone,
+          },
+          shipping: {
+            street: customerData.street,
+            number: customerData.number,
+            complement: customerData.complement,
+            neighborhood: customerData.neighborhood,
+            city: customerData.city,
+            state: customerData.state,
+            cep: customerData.cep,
+          },
+          paymentMethod: 'Cartão de Crédito',
+          orderId: `#${Date.now().toString().slice(-6)}`,
+          deliveryEstimate,
+        };
+        localStorage.setItem('lastOrder', JSON.stringify(orderData));
+
+        // 🔥 Fire AddPaymentInfo (user submitted credit card)
+        trackTikTokAddPaymentInfo(
+          totalPrice,
+          'credit_card',
+          items.map(item => ({
+            content_id: item.variantId,
+            content_name: item.product.node.title,
+            quantity: item.quantity,
+            price: parseFloat(item.price.amount),
+          }))
+        );
+
+        // 🔥 Fire PlaceAnOrder + CompletePayment for credit card
+        trackTikTokPurchase(
+          orderData.orderId,
+          totalPrice,
+          items.map(item => ({
+            variantId: item.variantId,
+            title: item.product.node.title,
+            quantity: item.quantity,
+            price: item.price.amount,
+          })),
+          customerData.email,
+          customerData.phone
+        );
+
+        // Send order to Shopify
+        await sendOrderToShopify(items, discount, shippingCost, 'Cartão de Crédito', orderData.orderId);
+
+        clearCart();
+        navigate('/obrigado');
+      }
+      
+    } catch (error) {
+      console.error('Order error:', error);
+      toast.error('Erro ao processar pedido. Tente novamente.');
+    } finally {
+      setIsLoading(false);
+      setIsPixLoading(false);
+    }
+  };
+
+  if (items.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-white">
+      {/* Overlays */}
+      <NavigationLoader isVisible={isNavigating} message="Voltando para a loja..." />
+      <PixLoadingOverlay isVisible={isPixLoading} />
+
+
+
+      {/* Dafiti-style Header */}
+      <header className="bg-white py-4 px-4 border-b border-[#E0E0E0]">
+        <div className="container max-w-6xl mx-auto flex items-center justify-between relative">
+          <Link 
+            to="/" 
+            onClick={(e) => {
+              e.preventDefault();
+              setIsNavigating(true);
+              setTimeout(() => navigate('/'), 400);
+            }}
+            className="absolute left-0"
+          >
+            <ChevronLeft className="w-6 h-6 text-[#212121]" />
+          </Link>
+          <img src={newLogo} alt="Logo" className="h-7 md:h-8 w-auto mx-auto" />
+        </div>
+      </header>
+
+      {/* Gradient line */}
+      {pixResult && (
+        <div className="w-full h-[2px]" style={{ background: 'linear-gradient(90deg, #4CAF50, #FFEB3B)' }} />
+      )}
+
+      
+      <main className="flex-1 py-6 md:py-10 bg-white">
+        <div className="container max-w-6xl mx-auto px-4">
+          {pixResult ? (
+            <PixResultScreen
+              qrCodeBase64={pixResult.qrCodeBase64}
+              copyPasteCode={pixResult.copyPaste}
+              amount={totalPrice}
+              saleId={pixResult.saleId}
+              onPaymentDone={() => {
+                clearCart();
+                navigate('/obrigado');
+              }}
+            />
+          ) : (
+          <>
+          {currentStep > 1 && (
+            <button 
+              onClick={handlePrevStep}
+              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Voltar
+            </button>
+          )}
+
+          {/* Progress Indicator */}
+          <CheckoutProgress currentStep={currentStep} />
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+            {/* Order Summary - Sidebar */}
+            <div className="lg:col-span-1 lg:order-2 lg:sticky lg:top-4">
+              <div className="bg-[#F5F5F5] rounded-2xl p-4 sm:p-6">
+                <h2 className="text-lg font-semibold mb-4">Resumo do Pedido</h2>
+                
+                {/* Items */}
+                <div className="space-y-3 mb-4 max-h-64 overflow-y-auto">
+                  {items.map((item) => (
+                    <div key={item.variantId} className="flex gap-3 p-2 bg-muted/30 rounded-lg">
+                      <div className="w-14 h-16 bg-muted rounded overflow-hidden flex-shrink-0">
+                        {item.product.node.images?.edges?.[0]?.node && (
+                          <img
+                            src={item.product.node.images.edges[0].node.url}
+                            alt={item.product.node.title}
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium line-clamp-1 uppercase">{item.product.node.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.selectedOptions.map(o => o.value).join(' / ')}
+                        </p>
+                        <div className="flex items-center justify-between mt-2">
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => updateQuantity(item.variantId, item.quantity - 1)}
+                              className="w-6 h-6 flex items-center justify-center rounded bg-muted hover:bg-muted/80 transition-colors"
+                              aria-label="Diminuir quantidade"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span className="w-6 text-center text-sm font-medium">{item.quantity}</span>
+                            <button
+                              onClick={() => updateQuantity(item.variantId, item.quantity + 1)}
+                              className="w-6 h-6 flex items-center justify-center rounded bg-muted hover:bg-muted/80 transition-colors"
+                              aria-label="Aumentar quantidade"
+                            >
+                            <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                          <p className="text-sm font-semibold text-checkout-cta">
+                            {formatPrice((parseFloat(item.price.amount) * item.quantity).toString())}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Coupon Section */}
+                <div className="py-4 border-t border-border">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Tag className="w-4 h-4 text-muted-foreground" />
+                    <span className="text-sm font-medium">Cupom de desconto</span>
+                  </div>
+                  
+                  {appliedCoupon ? (
+                    <div className="flex items-center justify-between bg-accent/10 rounded-md px-3 py-2">
+                      <span className="text-sm font-medium text-foreground">
+                        {appliedCoupon} aplicado
+                      </span>
+                      <button 
+                        onClick={handleRemoveCoupon}
+                        className="p-1 hover:bg-muted rounded-full transition-colors"
+                      >
+                        <X className="w-4 h-4 text-muted-foreground" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <Input
+                          value={couponCode}
+                          onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                          placeholder="Digite o cupom"
+                          className="flex-1 h-9 text-sm"
+                          onKeyDown={(e) => e.key === 'Enter' && handleApplyCoupon()}
+                        />
+                        <Button 
+                          onClick={handleApplyCoupon}
+                          variant="outline"
+                          size="sm"
+                          className="h-9"
+                        >
+                          Aplicar
+                        </Button>
+                      </div>
+                      {couponError && (
+                        <p className="text-xs text-destructive">{couponError}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Summary Totals */}
+                <div className="pt-4 border-t border-border space-y-2">
+                  <div className="flex justify-between text-sm">
+                    <span className="text-zinc-500">Subtotal</span>
+                    <span className="text-zinc-800 font-medium">{formatPrice(subtotal.toString())}</span>
+                  </div>
+                  {discount > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-zinc-500">Desconto</span>
+                      <span className="text-emerald-600 font-medium">-{formatPrice(discount.toString())}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm">
+                    <span className="text-zinc-500">Frete</span>
+                    <span className={`font-medium ${selectedShipping === 'full' ? 'text-zinc-800' : hasFreeShipping ? 'text-emerald-600' : 'text-zinc-800'}`}>
+                      {selectedShipping === 'full'
+                        ? formatPrice((22.76).toString())
+                        : hasFreeShipping ? 'Grátis' : formatPrice(shippingCost.toString())}
+                      {selectedShipping === 'full' && (
+                        <span className="ml-1 text-[10px] font-bold bg-amber-400 text-amber-900 px-1 py-0.5 rounded-full">Full</span>
+                      )}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-base font-bold pt-2 border-t border-border">
+                    <span className="text-zinc-900">Total</span>
+                    <span className="text-zinc-900">{formatPrice(totalPrice.toString())}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Step Content */}
+            <div className="lg:col-span-2 lg:order-1 space-y-6">
+              {currentStep === 1 && (
+                <StepPersonalData
+                  customerData={customerData}
+                  onInputChange={handleInputChange}
+                  fieldErrors={fieldErrors}
+                  onFormVisibilityChange={setStep1FormVisible}
+                />
+              )}
+
+              {currentStep === 2 && (
+                <StepShipping
+                  customerData={customerData}
+                  onInputChange={handleInputChange}
+                  onCepBlur={fetchAddressByCep}
+                  loadingCep={loadingCep}
+                  deliveryEstimate={deliveryEstimate}
+                  hasFreeShipping={hasFreeShipping}
+                  shippingCost={shippingCost}
+                  fieldErrors={fieldErrors}
+                  selectedShipping={selectedShipping}
+                  onShippingChange={setSelectedShipping}
+                />
+              )}
+
+              {currentStep === 3 && (
+                <StepPayment
+                  paymentMethod={paymentMethod}
+                  onPaymentMethodChange={setPaymentMethod}
+                  subtotal={subtotal}
+                  discount={discount}
+                  appliedCoupon={appliedCoupon}
+                  shippingCost={shippingCost}
+                  hasFreeShipping={hasFreeShipping}
+                  totalPrice={totalPrice}
+                  isLoading={isLoading}
+                  onSubmit={handleSubmitOrder}
+                />
+              )}
+
+              {/* Navigation Buttons */}
+              {currentStep < 3 && !(currentStep === 1 && !step1FormVisible) && (
+                <div className="flex justify-end">
+                  <Button
+                    onClick={handleNextStep}
+                    className="flex-1 sm:flex-none bg-[#212121] hover:bg-[#333] text-white font-medium h-14 rounded-full text-base"
+                  >
+                    {currentStep === 1 ? 'Ir para Entrega' : 'Ir para Pagamento'}
+                  </Button>
+                </div>
+              )}
+
+              {/* Reviews below CTA button */}
+              {currentStep < 3 && <CheckoutReviews />}
+            </div>
+          </div>
+          </>
+          )}
+        </div>
+      </main>
+
+      {/* Dafiti-style Footer */}
+      <footer className="bg-white border-t border-[#E0E0E0] py-6 px-4">
+        <div className="container max-w-6xl mx-auto">
+          <div className="text-center text-xs text-[#9E9E9E] space-y-1">
+            <p>© Dafiti 2011 – 2026, Todos os direitos reservados.</p>
+            <p>Conheça nossa <span className="font-semibold text-[#616161] underline cursor-pointer">Política de Privacidade</span>.</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

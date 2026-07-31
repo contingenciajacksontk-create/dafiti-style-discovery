@@ -1,24 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
+import Page from "@/pages/Index";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Dafiti — Sandálias e Calçados com até 50% OFF" },
+      { name: "description", content: "Sandálias, papetes e tênis com até 50% OFF na Dafiti. Frete grátis a partir de 2 peças e pagamento via PIX." },
+      { property: "og:title", content: "Dafiti — Sandálias e Calçados com até 50% OFF" },
+      { property: "og:description", content: "Sandálias, papetes e tênis com até 50% OFF na Dafiti. Frete grátis a partir de 2 peças e pagamento via PIX." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Page,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}

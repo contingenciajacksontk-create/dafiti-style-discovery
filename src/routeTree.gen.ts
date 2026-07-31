@@ -10,33 +10,245 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ObrigadoRouteImport } from './routes/obrigado'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as ProdutosRouteImport } from './routes/produtos'
+import { Route as RastreioRouteImport } from './routes/rastreio'
+import { Route as ShopifyRouteImport } from './routes/shopify'
+import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as TermosRouteImport } from './routes/termos'
+import { Route as TrocasRouteImport } from './routes/trocas'
+import { Route as ColecaoIndexRouteImport } from './routes/colecao.index'
+import { Route as ColecaoDireitaRaizRouteImport } from './routes/colecao.direita-raiz'
+import { Route as ColecaoNacaoKidsRouteImport } from './routes/colecao.nacao-kids'
+import { Route as ProdutoHandleRouteImport } from './routes/produto.$handle'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckoutRoute = CheckoutRouteImport.update({
+  id: '/checkout',
+  path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ObrigadoRoute = ObrigadoRouteImport.update({
+  id: '/obrigado',
+  path: '/obrigado',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProdutosRoute = ProdutosRouteImport.update({
+  id: '/produtos',
+  path: '/produtos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RastreioRoute = RastreioRouteImport.update({
+  id: '/rastreio',
+  path: '/rastreio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopifyRoute = ShopifyRouteImport.update({
+  id: '/shopify',
+  path: '/shopify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrocasRoute = TrocasRouteImport.update({
+  id: '/trocas',
+  path: '/trocas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ColecaoIndexRoute = ColecaoIndexRouteImport.update({
+  id: '/colecao/',
+  path: '/colecao/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ColecaoDireitaRaizRoute = ColecaoDireitaRaizRouteImport.update({
+  id: '/colecao/direita-raiz',
+  path: '/colecao/direita-raiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ColecaoNacaoKidsRoute = ColecaoNacaoKidsRouteImport.update({
+  id: '/colecao/nacao-kids',
+  path: '/colecao/nacao-kids',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProdutoHandleRoute = ProdutoHandleRouteImport.update({
+  id: '/produto/$handle',
+  path: '/produto/$handle',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/admin': typeof AdminRoute
+  '/checkout': typeof CheckoutRoute
+  '/faq': typeof FaqRoute
+  '/obrigado': typeof ObrigadoRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/produtos': typeof ProdutosRoute
+  '/rastreio': typeof RastreioRoute
+  '/shopify': typeof ShopifyRoute
+  '/sobre': typeof SobreRoute
+  '/termos': typeof TermosRoute
+  '/trocas': typeof TrocasRoute
+  '/colecao/direita-raiz': typeof ColecaoDireitaRaizRoute
+  '/colecao/nacao-kids': typeof ColecaoNacaoKidsRoute
+  '/produto/$handle': typeof ProdutoHandleRoute
+  '/colecao/': typeof ColecaoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/admin': typeof AdminRoute
+  '/checkout': typeof CheckoutRoute
+  '/faq': typeof FaqRoute
+  '/obrigado': typeof ObrigadoRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/produtos': typeof ProdutosRoute
+  '/rastreio': typeof RastreioRoute
+  '/shopify': typeof ShopifyRoute
+  '/sobre': typeof SobreRoute
+  '/termos': typeof TermosRoute
+  '/trocas': typeof TrocasRoute
+  '/colecao/direita-raiz': typeof ColecaoDireitaRaizRoute
+  '/colecao/nacao-kids': typeof ColecaoNacaoKidsRoute
+  '/produto/$handle': typeof ProdutoHandleRoute
+  '/colecao': typeof ColecaoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
+  '/admin': typeof AdminRoute
+  '/checkout': typeof CheckoutRoute
+  '/faq': typeof FaqRoute
+  '/obrigado': typeof ObrigadoRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/produtos': typeof ProdutosRoute
+  '/rastreio': typeof RastreioRoute
+  '/shopify': typeof ShopifyRoute
+  '/sobre': typeof SobreRoute
+  '/termos': typeof TermosRoute
+  '/trocas': typeof TrocasRoute
+  '/colecao/direita-raiz': typeof ColecaoDireitaRaizRoute
+  '/colecao/nacao-kids': typeof ColecaoNacaoKidsRoute
+  '/produto/$handle': typeof ProdutoHandleRoute
+  '/colecao/': typeof ColecaoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/checkout'
+    | '/faq'
+    | '/obrigado'
+    | '/privacidade'
+    | '/produtos'
+    | '/rastreio'
+    | '/shopify'
+    | '/sobre'
+    | '/termos'
+    | '/trocas'
+    | '/colecao/direita-raiz'
+    | '/colecao/nacao-kids'
+    | '/produto/$handle'
+    | '/colecao/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/checkout'
+    | '/faq'
+    | '/obrigado'
+    | '/privacidade'
+    | '/produtos'
+    | '/rastreio'
+    | '/shopify'
+    | '/sobre'
+    | '/termos'
+    | '/trocas'
+    | '/colecao/direita-raiz'
+    | '/colecao/nacao-kids'
+    | '/produto/$handle'
+    | '/colecao'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/checkout'
+    | '/faq'
+    | '/obrigado'
+    | '/privacidade'
+    | '/produtos'
+    | '/rastreio'
+    | '/shopify'
+    | '/sobre'
+    | '/termos'
+    | '/trocas'
+    | '/colecao/direita-raiz'
+    | '/colecao/nacao-kids'
+    | '/produto/$handle'
+    | '/colecao/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
+  AdminRoute: typeof AdminRoute
+  CheckoutRoute: typeof CheckoutRoute
+  FaqRoute: typeof FaqRoute
+  ObrigadoRoute: typeof ObrigadoRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
+  ProdutosRoute: typeof ProdutosRoute
+  RastreioRoute: typeof RastreioRoute
+  ShopifyRoute: typeof ShopifyRoute
+  SobreRoute: typeof SobreRoute
+  TermosRoute: typeof TermosRoute
+  TrocasRoute: typeof TrocasRoute
+  ColecaoDireitaRaizRoute: typeof ColecaoDireitaRaizRoute
+  ColecaoNacaoKidsRoute: typeof ColecaoNacaoKidsRoute
+  ProdutoHandleRoute: typeof ProdutoHandleRoute
+  ColecaoIndexRoute: typeof ColecaoIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +260,139 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkout': {
+      id: '/checkout'
+      path: '/checkout'
+      fullPath: '/checkout'
+      preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/obrigado': {
+      id: '/obrigado'
+      path: '/obrigado'
+      fullPath: '/obrigado'
+      preLoaderRoute: typeof ObrigadoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/produtos': {
+      id: '/produtos'
+      path: '/produtos'
+      fullPath: '/produtos'
+      preLoaderRoute: typeof ProdutosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rastreio': {
+      id: '/rastreio'
+      path: '/rastreio'
+      fullPath: '/rastreio'
+      preLoaderRoute: typeof RastreioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shopify': {
+      id: '/shopify'
+      path: '/shopify'
+      fullPath: '/shopify'
+      preLoaderRoute: typeof ShopifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trocas': {
+      id: '/trocas'
+      path: '/trocas'
+      fullPath: '/trocas'
+      preLoaderRoute: typeof TrocasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/colecao/': {
+      id: '/colecao/'
+      path: '/colecao'
+      fullPath: '/colecao/'
+      preLoaderRoute: typeof ColecaoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/colecao/direita-raiz': {
+      id: '/colecao/direita-raiz'
+      path: '/colecao/direita-raiz'
+      fullPath: '/colecao/direita-raiz'
+      preLoaderRoute: typeof ColecaoDireitaRaizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/colecao/nacao-kids': {
+      id: '/colecao/nacao-kids'
+      path: '/colecao/nacao-kids'
+      fullPath: '/colecao/nacao-kids'
+      preLoaderRoute: typeof ColecaoNacaoKidsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/produto/$handle': {
+      id: '/produto/$handle'
+      path: '/produto/$handle'
+      fullPath: '/produto/$handle'
+      preLoaderRoute: typeof ProdutoHandleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
+  AdminRoute: AdminRoute,
+  CheckoutRoute: CheckoutRoute,
+  FaqRoute: FaqRoute,
+  ObrigadoRoute: ObrigadoRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
+  ProdutosRoute: ProdutosRoute,
+  RastreioRoute: RastreioRoute,
+  ShopifyRoute: ShopifyRoute,
+  SobreRoute: SobreRoute,
+  TermosRoute: TermosRoute,
+  TrocasRoute: TrocasRoute,
+  ColecaoDireitaRaizRoute: ColecaoDireitaRaizRoute,
+  ColecaoNacaoKidsRoute: ColecaoNacaoKidsRoute,
+  ProdutoHandleRoute: ProdutoHandleRoute,
+  ColecaoIndexRoute: ColecaoIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
