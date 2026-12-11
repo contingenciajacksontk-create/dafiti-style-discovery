@@ -101,13 +101,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Dafiti — Sandálias e Calçados com até 50% OFF" },
+      { title: "Crocá — Sandálias e Calçados com até 50% OFF" },
       {
         name: "description",
         content:
-          "Na Dafiti você encontra as melhores marcas de calçados em promoção. Aproveite!",
+          "Na Crocá você encontra as melhores marcas de calçados em promoção. Aproveite!",
       },
-      { name: "author", content: "Dafiti" },
+      { name: "author", content: "Crocá" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

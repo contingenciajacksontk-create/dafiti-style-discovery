@@ -33,10 +33,10 @@ export function CartDrawer() {
   } | null>(null);
   const [isNavigating, setIsNavigating] = useState(false);
 
-  // Auto-apply DEMOCRATA15 coupon automatically (only if not manually removed)
+  // Auto-apply CROCA15 coupon automatically (only if not manually removed)
   useEffect(() => {
     if (items.length > 0 && !appliedCoupon) {
-      setAppliedCoupon('DAFITI15');
+      setAppliedCoupon('CROCA15');
     }
   }, [items, appliedCoupon]);
   
@@ -52,9 +52,9 @@ export function CartDrawer() {
     setCouponError('');
     const code = couponCode.toUpperCase().trim();
 
-    // DAFITI15: 15% de desconto
-    if (code === 'DAFITI15') {
-      setAppliedCoupon('DAFITI15');
+    // CROCA15: 15% de desconto
+    if (code === 'CROCA15' || code === 'DAFITI15') {
+      setAppliedCoupon('CROCA15');
       setCouponCode('');
     } else if (code !== '') {
       setCouponError('Cupom inválido');
@@ -129,8 +129,8 @@ export function CartDrawer() {
   const hasFreeShipping = true;
   const shippingCost = 0;
 
-  // Desconto: DAFITI15 (15%)
-  const discount = appliedCoupon === 'DAFITI15' ? subtotal * 0.15
+  // Desconto: CROCA15 (15%)
+  const discount = appliedCoupon === 'CROCA15' ? subtotal * 0.15
     : 0;
   const totalPrice = subtotal - discount + shippingCost;
   return <Sheet open={isOpen} onOpenChange={setOpen}>
@@ -292,7 +292,7 @@ export function CartDrawer() {
         {/* Footer legal info */}
         <div className="flex-shrink-0 border-t border-border px-4 py-3 bg-muted/30">
           <p className="text-[10px] text-muted-foreground text-center leading-relaxed">
-            © Democrata. Todos os direitos reservados.
+            © Crocá. Todos os direitos reservados.
           </p>
           <p className="text-[9px] text-muted-foreground/70 text-center mt-0.5 leading-relaxed">
             CNPJ: 52.241.635/0001-84 | Franca, SP

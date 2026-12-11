@@ -1,6 +1,7 @@
 import { Link } from '@/lib/router';
 import { Instagram, Facebook, Twitter } from 'lucide-react';
 import { useState } from 'react';
+import crocaLogoWhite from '@/assets/croca-logo-white.png';
 
 const helpLinks = [
   { label: 'Dúvidas frequentes', href: '/faq' },
@@ -11,7 +12,7 @@ const helpLinks = [
   { label: 'Termos de uso', href: '/termos' },
 ];
 
-const dafitiLinks = [
+const crocaLinks = [
   { label: 'Acessibilidade', href: '/' },
   { label: 'Sobre a loja', href: '/sobre' },
   { label: 'Institucional', href: '/sobre' },
@@ -64,7 +65,7 @@ export function Footer() {
           <div>
             <p className="text-xs uppercase tracking-widest text-neutral-400 mb-4">Institucional</p>
             <ul className="space-y-2.5">
-              {dafitiLinks.map((l) => (
+              {crocaLinks.map((l) => (
                 <li key={l.label}>
                   <Link to={l.href} className="text-sm text-neutral-300 hover:text-white transition-colors">
                     {l.label}
@@ -158,8 +159,9 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="border-t border-neutral-800 py-5 px-4">
         <div className="max-w-7xl mx-auto flex flex-col gap-2 text-xs text-neutral-500">
-          <p>© 2011 - 2026. Todos os direitos reservados. | <Link to="/termos" className="hover:text-neutral-300 transition-colors">Contrato de compra e venda</Link> | *Frete Grátis: Confira as regras.</p>
-          <p>GFG COMÉRCIO DIGITAL LTDA. - CNPJ: 11.200.418/0006-73 - Estrada Municipal Luiz Lopes Neto, 617 - Bairro dos Tenentes, CEP: 37640-915, Extrema, MG, Brasil.</p>
+          <img src={crocaLogoWhite} alt="Crocá" className="h-7 w-auto self-start mb-1" />
+          <p>© 2011 - 2026 Crocá. Todos os direitos reservados. | <Link to="/termos" className="hover:text-neutral-300 transition-colors">Contrato de compra e venda</Link> | *Frete Grátis: Confira as regras.</p>
+          <p>CROCÁ COMÉRCIO DIGITAL LTDA. - CNPJ: 11.200.418/0006-73 - Estrada Municipal Luiz Lopes Neto, 617 - Bairro dos Tenentes, CEP: 37640-915, Extrema, MG, Brasil.</p>
         </div>
       </div>
     </footer>

@@ -5,10 +5,10 @@ export const Route = createFileRoute("/colecao/direita-raiz")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Coleção Direita Raiz — Dafiti" },
-      { name: "description", content: "Coleção Direita Raiz: modelos exclusivos com desconto na Dafiti." },
-      { property: "og:title", content: "Coleção Direita Raiz — Dafiti" },
-      { property: "og:description", content: "Coleção Direita Raiz: modelos exclusivos com desconto na Dafiti." },
+      { title: "Coleção Crocá — Crocá" },
+      { name: "description", content: "Coleção Crocá: modelos exclusivos com desconto na Crocá." },
+      { property: "og:title", content: "Coleção Crocá — Crocá" },
+      { property: "og:description", content: "Coleção Crocá: modelos exclusivos com desconto na Crocá." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -293,11 +293,11 @@ export default function ExchangesReturns() {
             Nossa equipe está pronta para ajudar você.
           </p>
           <a 
-            href="mailto:suporte@direitaraiz.com" 
+            href="mailto:suporte@croca.com.br" 
             className="inline-flex items-center gap-2 bg-primary text-primary-foreground font-semibold px-6 py-3 rounded-lg hover:opacity-90 transition-opacity"
           >
             <Mail className="w-4 h-4" />
-            suporte@direitaraiz.com
+            suporte@croca.com.br
           </a>
         </section>
       </main>

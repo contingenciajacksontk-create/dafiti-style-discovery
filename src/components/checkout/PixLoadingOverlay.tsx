@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import newLogo from '@/assets/logo.svg';
+import crocaLogo from '@/assets/croca-logo.png';
 
 interface PixLoadingOverlayProps {
   isVisible: boolean;
@@ -63,9 +63,9 @@ export function PixLoadingOverlay({ isVisible }: PixLoadingOverlayProps) {
         {phase === 'hold' && (
           <>
             <img
-              src={newLogo}
-              alt="Logo"
-              className="plo-logo w-32"
+              src={crocaLogo}
+              alt="Crocá"
+              className="plo-logo w-32 h-auto"
             />
 
             <svg

@@ -5,9 +5,9 @@ export const Route = createFileRoute("/faq")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Perguntas Frequentes — Dafiti" },
+      { title: "Perguntas Frequentes — Crocá" },
       { name: "description", content: "Dúvidas sobre pedidos, pagamento, prazos de entrega, trocas e devoluções." },
-      { property: "og:title", content: "Perguntas Frequentes — Dafiti" },
+      { property: "og:title", content: "Perguntas Frequentes — Crocá" },
       { property: "og:description", content: "Dúvidas sobre pedidos, pagamento, prazos de entrega, trocas e devoluções." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

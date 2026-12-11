@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import dafitiLogo from '@/assets/dafiti-logo.png';
+import crocaLogoWhite from '@/assets/croca-logo-white.png';
 
 export function AppTopBar() {
   const [visible, setVisible] = useState(true);
@@ -18,7 +18,7 @@ export function AppTopBar() {
       </button>
 
       <div className="w-10 h-10 rounded-lg bg-[#1a1a2e] flex items-center justify-center shrink-0 overflow-hidden">
-        <img src={dafitiLogo} alt="Dafiti" className="w-7 h-7 object-contain" />
+        <img src={crocaLogoWhite} alt="Crocá" className="w-8 h-8 object-contain" />
       </div>
 
       <p className="text-xs text-[#424242] flex-1 leading-tight">

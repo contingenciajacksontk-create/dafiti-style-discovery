@@ -5,10 +5,10 @@ export const Route = createFileRoute("/sobre")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Sobre a Dafiti — Quem Somos" },
-      { name: "description", content: "Conheça a Dafiti: moda e calçados com curadoria, preço justo e entrega rápida." },
-      { property: "og:title", content: "Sobre a Dafiti — Quem Somos" },
-      { property: "og:description", content: "Conheça a Dafiti: moda e calçados com curadoria, preço justo e entrega rápida." },
+      { title: "Sobre a Crocá — Quem Somos" },
+      { name: "description", content: "Conheça a Crocá: moda e calçados com curadoria, preço justo e entrega rápida." },
+      { property: "og:title", content: "Sobre a Crocá — Quem Somos" },
+      { property: "og:description", content: "Conheça a Crocá: moda e calçados com curadoria, preço justo e entrega rápida." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -312,8 +312,18 @@ export default function ProductDetail() {
   // Check if product has BODY INFANTIL or CAMISETA INFANTIL tag
   const hasBodyInfantilTag = product.tags?.some(tag => tag.toUpperCase() === 'BODY INFANTIL') ?? false;
   const hasCamisetaInfantilTag = product.tags?.some(tag => tag.toUpperCase() === 'CAMISETA INFANTIL') ?? false;
-  
-  const productTypeLabel = hasBodyInfantilTag ? 'BODY INFANTIL' : hasCamisetaInfantilTag ? 'CAMISETA INFANTIL' : 'CAMISETA';
+  const rawProductType = product.productType?.trim();
+  const normalizedProductType = rawProductType
+    ? rawProductType.toLowerCase() === 'tenis'
+      ? 'TÊNIS'
+      : (rawProductType.length > 24 ? rawProductType.split(/[\s-]/)[0] : rawProductType).toUpperCase()
+    : 'CALÇADO';
+
+  const productTypeLabel = hasBodyInfantilTag
+    ? 'BODY INFANTIL'
+    : hasCamisetaInfantilTag
+      ? 'CAMISETA INFANTIL'
+      : normalizedProductType;
   const displayTitle = hasBodyInfantilTag 
     ? product.title.replace(/CAMISETA/gi, 'BODY INFANTIL')
     : hasCamisetaInfantilTag 
@@ -570,7 +580,7 @@ export default function ProductDetail() {
                       setSelectedOptions(newSelectedOptions);
 
                       // Find a variant that matches all selected options
-                      let matchingVariant = product.variants.edges.find(v => v.node.selectedOptions.every(opt => newSelectedOptions[opt.name] === opt.value));
+                      let matchingVariant = product.variants.edges.find(v => v.node.selectedOptions.length > 0 && v.node.selectedOptions.every(opt => newSelectedOptions[opt.name] === opt.value));
 
                       // If no exact match, find first available variant with the newly selected option
                       if (!matchingVariant) {

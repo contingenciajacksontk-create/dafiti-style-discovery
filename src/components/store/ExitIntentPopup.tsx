@@ -1,10 +1,10 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from '@/lib/router';
 import { X, Tag, ShoppingBag, Zap } from 'lucide-react';
-import newLogo from '@/assets/logo.svg';
+import crocaLogoWhite from '@/assets/croca-logo-white.png';
 import { useCartStore } from '@/stores/cartStore';
 
-const COUPON_CODE = 'DAFITI15';
+const COUPON_CODE = 'CROCA15';
 const SESSION_KEY = 'exit_intent_shown';
 const CART_SESSION_KEY = 'exit_intent_cart_shown';
 
@@ -213,7 +213,7 @@ export function ExitIntentPopup() {
         {/* Top dark band with logo */}
         <div className="relative bg-zinc-900 h-24 flex items-end justify-center pb-0">
           <div className="absolute -bottom-8 bg-black rounded-2xl p-3 shadow-lg border-2 border-white">
-            <img src={newLogo} alt="Logo" className="h-9 w-auto" />
+            <img src={crocaLogoWhite} alt="Crocá" className="h-9 w-auto" />
           </div>
         </div>
 

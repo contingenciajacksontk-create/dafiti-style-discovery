@@ -21,7 +21,7 @@ const defaultBanners: MiniBanner[] = [
   {
     id: '2',
     imageUrl: '/placeholder.svg',
-    altText: 'Direita Raiz',
+    altText: 'Crocá',
     link: '/colecao/nacao-raiz',
   },
 ];

@@ -1,14 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 
 export const createPaymentFn = createServerFn({ method: "POST" })
-  .inputValidator((data: Record<string, unknown>) => data)
+  .validator((data: Record<string, unknown>) => data)
   .handler(async ({ data }) => {
     const { createSale } = await import("./blackcat.server");
-    return createSale(data as Record<string, any>);
+    return createSale(data);
   });
 
 export const checkPaymentStatusFn = createServerFn({ method: "POST" })
-  .inputValidator((data: { saleId: string }) => {
+  .validator((data: { saleId: string }) => {
     if (!data?.saleId) throw new Error("saleId is required");
     return data;
   })

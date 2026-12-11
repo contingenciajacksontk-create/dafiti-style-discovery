@@ -5,9 +5,9 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Painel Administrativo — Dafiti" },
+      { title: "Painel Administrativo — Crocá" },
       { name: "description", content: "Painel interno de pedidos, produtos e clientes da loja." },
-      { property: "og:title", content: "Painel Administrativo — Dafiti" },
+      { property: "og:title", content: "Painel Administrativo — Crocá" },
       { property: "og:description", content: "Painel interno de pedidos, produtos e clientes da loja." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

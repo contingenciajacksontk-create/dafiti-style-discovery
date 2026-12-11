@@ -42,10 +42,10 @@ const faqItems = [
   },
   {
     question: "Em quais canais eu posso receber suporte?",
-    answer: "Para questões sobre pedidos, você pode falar conosco através do e-mail suporte@direitaraiz.com, WhatsApp ou nossas redes sociais."
+    answer: "Para questões sobre pedidos, você pode falar conosco através do e-mail suporte@croca.com.br, WhatsApp ou nossas redes sociais."
   },
   {
-    question: "Qual a relação da Direita Raiz com a Reserva?",
+    question: "Qual a relação da Crocá com a Reserva?",
     answer: "Nossa loja utiliza o serviço da Reserva INK, uma marca do grupo AR&Co (grupo da qual a Reserva também faz parte), como parceiro de produção e logística de nossos produtos. Todos os produtos comprados na loja serão produzidos e enviados pela Reserva INK com qualidade e entrega garantidas pela empresa."
   }
 ];
@@ -82,10 +82,10 @@ export default function FAQ() {
             Ainda tem dúvidas? Entre em contato conosco:
           </p>
           <a 
-            href="mailto:suporte@direitaraiz.com" 
+            href="mailto:suporte@croca.com.br" 
             className="text-primary hover:underline font-medium"
           >
-            suporte@direitaraiz.com
+            suporte@croca.com.br
           </a>
         </div>
       </main>

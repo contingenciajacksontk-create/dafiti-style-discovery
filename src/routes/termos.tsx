@@ -5,10 +5,10 @@ export const Route = createFileRoute("/termos")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Termos de Uso — Dafiti" },
-      { name: "description", content: "Termos e condições de uso da loja online Dafiti." },
-      { property: "og:title", content: "Termos de Uso — Dafiti" },
-      { property: "og:description", content: "Termos e condições de uso da loja online Dafiti." },
+      { title: "Termos de Uso — Crocá" },
+      { name: "description", content: "Termos e condições de uso da loja online Crocá." },
+      { property: "og:title", content: "Termos de Uso — Crocá" },
+      { property: "og:description", content: "Termos e condições de uso da loja online Crocá." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

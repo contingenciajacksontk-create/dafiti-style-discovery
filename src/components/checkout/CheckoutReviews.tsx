@@ -6,21 +6,21 @@ const reviews = [
     city: "São Paulo, SP",
     text: "Sandália incrível! Super confortável e linda. Usei numa festa e recebi muitos elogios. Chegou super rápido! 💕",
     rating: 5,
-    product: "Sandália Feminina Dafiti Plataforma",
+    product: "Sandália Feminina Crocá Plataforma",
   },
   {
     name: "Fernanda L.",
     city: "Belo Horizonte, MG",
-    text: "Embalagem impecável e entrega rápida. Já é minha 3ª compra na Dafiti e não me decepciono nunca 💚",
+    text: "Embalagem impecável e entrega rápida. Já é minha 3ª compra na Crocá e não me decepciono nunca 💚",
     rating: 5,
-    product: "Tênis Feminino Dafiti Chunky",
+    product: "Tênis Feminino Crocá Chunky",
   },
   {
     name: "Juliana S.",
     city: "Rio de Janeiro, RJ",
     text: "Sandália idêntica à foto, chegou antes do prazo. Qualidade do material é incomparável. Nota 10!",
     rating: 5,
-    product: "Sandália Feminina Dafiti Salto Bloco",
+    product: "Sandália Feminina Crocá Salto Bloco",
   },
 ];
 

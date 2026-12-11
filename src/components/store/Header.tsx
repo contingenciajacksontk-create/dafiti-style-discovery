@@ -4,7 +4,7 @@ import { Menu, X, Search, ShoppingCart, User, ChevronDown, CreditCard, Package, 
 import { useCartStore } from '@/stores/cartStore';
 import { CartDrawer } from './CartDrawer';
 import { Logo } from './Logo';
-import newLogo from '@/assets/logo.svg';
+import crocaLogo from '@/assets/croca-logo.png';
 import {
   Dialog,
   DialogContent,
@@ -24,7 +24,7 @@ const categories = [
 
 const collections = [
   { name: 'Nação Kids', href: '/colecao/nacao-kids' },
-  { name: 'Direita Raiz', href: '/colecao/direita-raiz' },
+  { name: 'Crocá', href: '/colecao/direita-raiz' },
 ];
 
 const benefitsMessages = [
@@ -202,7 +202,7 @@ export function Header() {
 
             {/* Logo - Center */}
             <Link to="/" className="navbar-brand absolute left-1/2 -translate-x-1/2 lg:static lg:translate-x-0 lg:mx-auto">
-              <img src={newLogo} alt="Logo" className="h-8 md:h-10 w-auto" />
+              <img src={crocaLogo} alt="Crocá" className="h-8 md:h-10 w-auto" />
             </Link>
 
             {/* Right Actions */}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from '@/lib/router';
-import newLogo from '@/assets/logo.svg';
+import crocaLogo from '@/assets/croca-logo.png';
 
 export function PageTransition() {
   const location = useLocation();
@@ -80,9 +80,9 @@ export function PageTransition() {
           <>
             {/* Logo */}
             <img
-              src={newLogo}
-              alt="Logo"
-              className="pt-logo w-32"
+              src={crocaLogo}
+              alt="Crocá"
+              className="pt-logo w-32 h-auto"
             />
 
             {/* TikTok-style circular spinner */}

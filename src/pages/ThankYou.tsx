@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from '@/lib/router';
 import { CheckCircle, Package, MapPin, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import newLogo from '@/assets/logo.svg';
+import crocaLogoWhite from '@/assets/croca-logo-white.png';
 import { Footer } from '@/components/store/Footer';
 import { ThankYouOffers } from '@/components/thankyou/ThankYouOffers';
 import { formatPrice } from '@/lib/shopify';
@@ -82,11 +82,11 @@ export default function ThankYou() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA]" style={{ overflowX: 'clip' }}>
-      {/* Header com Logo Dafiti */}
+      {/* Header com Logo Crocá */}
       <header className="bg-black py-4 px-4 border-b border-neutral-800">
         <div className="container max-w-6xl mx-auto flex items-center justify-center">
           <Link to="/">
-            <img src={newLogo} alt="Logo" className="h-8 md:h-10 w-auto" />
+            <img src={crocaLogoWhite} alt="Crocá" className="h-8 md:h-10 w-auto" />
           </Link>
         </div>
       </header>

@@ -5,7 +5,7 @@ export const Route = createFileRoute("/$")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Página não encontrada — Dafiti" },
+      { title: "Página não encontrada — Crocá" },
       { name: "description", content: "A página que você procura não existe ou foi movida." },
       { name: "robots", content: "noindex" },
     ],

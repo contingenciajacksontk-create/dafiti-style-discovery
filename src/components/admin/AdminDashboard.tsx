@@ -152,9 +152,9 @@ const AdminDashboard = ({ password }: AdminDashboardProps) => {
         <div className="px-3 pt-3 pb-1">
           <button className="w-full flex items-center gap-2.5 px-2 py-2 rounded-lg transition-colors hover:bg-[hsl(var(--polaris-nav-bg-hover))]">
             <div className="w-7 h-7 rounded-md bg-[hsl(153,52%,45%)] flex items-center justify-center flex-shrink-0">
-              <span className="text-white font-bold text-[11px]">DR</span>
+              <span className="text-white font-bold text-[11px]">CR</span>
             </div>
-            <span className="text-[13px] font-semibold text-white truncate">Direita Raiz</span>
+            <span className="text-[13px] font-semibold text-white truncate">Crocá</span>
           </button>
         </div>
 

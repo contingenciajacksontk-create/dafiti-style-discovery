@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { useCartStore } from '@/stores/cartStore';
 import { formatPrice } from '@/lib/shopify';
 import { Logo } from '@/components/store/Logo';
-import newLogo from '@/assets/logo.svg';
+import crocaLogo from '@/assets/croca-logo.png';
 import { Lock, ChevronLeft, ChevronRight, Tag, X, Plus, Minus } from 'lucide-react';
 import { toast } from 'sonner';
 import { CheckoutProgress } from '@/components/checkout/CheckoutProgress';
@@ -93,10 +93,10 @@ export default function Checkout() {
     }
   }, [items, navigate]);
 
-  // Auto-apply DEMOCRATA15 coupon (15% de desconto) se não removido manualmente
+  // Auto-apply CROCA15 coupon (15% de desconto) se não removido manualmente
   useEffect(() => {
     if (!appliedCoupon && !couponManuallyRemoved) {
-      setAppliedCoupon('DAFITI15');
+      setAppliedCoupon('CROCA15');
     }
   }, [items, appliedCoupon, couponManuallyRemoved]);
 
@@ -105,10 +105,10 @@ export default function Checkout() {
   const hasFreeShipping = true;
   const shippingCost = 0;
   
-  // Cupom DAFITI15: 15%
+  // Cupom CROCA15: 15%
   const isDevCoupon = appliedCoupon === 'BRASIL22';
   const discount = isDevCoupon ? 0
-    : appliedCoupon === 'DAFITI15' ? subtotal * 0.15
+    : appliedCoupon === 'CROCA15' ? subtotal * 0.15
     : 0;
   const totalPrice = isDevCoupon ? 1.00 : (subtotal - discount + shippingCost);
 
@@ -116,10 +116,10 @@ export default function Checkout() {
     setCouponError('');
     const code = couponCode.toUpperCase().trim();
 
-    if (code === 'DEMOCRATA15') {
-      setAppliedCoupon('DAFITI15');
+    if (code === 'CROCA15' || code === 'DAFITI15' || code === 'DEMOCRATA15') {
+      setAppliedCoupon('CROCA15');
       setCouponCode('');
-      toast.success('Cupom DAFITI15 aplicado! 15% de desconto.');
+      toast.success('Cupom CROCA15 aplicado! 15% de desconto.');
     } else if (code === 'BRASIL22') {
       setAppliedCoupon('BRASIL22');
       setCouponCode('');
@@ -640,7 +640,7 @@ export default function Checkout() {
 
 
 
-      {/* Dafiti-style Header */}
+      {/* Crocá Header */}
       <header className="bg-white py-4 px-4 border-b border-[#E0E0E0]">
         <div className="container max-w-6xl mx-auto flex items-center justify-between relative">
           <Link 
@@ -654,7 +654,7 @@ export default function Checkout() {
           >
             <ChevronLeft className="w-6 h-6 text-[#212121]" />
           </Link>
-          <img src={newLogo} alt="Logo" className="h-7 md:h-8 w-auto mx-auto" />
+          <img src={crocaLogo} alt="Crocá" className="h-7 md:h-8 w-auto mx-auto" />
         </div>
       </header>
 
@@ -881,11 +881,11 @@ export default function Checkout() {
         </div>
       </main>
 
-      {/* Dafiti-style Footer */}
+      {/* Crocá Footer */}
       <footer className="bg-white border-t border-[#E0E0E0] py-6 px-4">
         <div className="container max-w-6xl mx-auto">
           <div className="text-center text-xs text-[#9E9E9E] space-y-1">
-            <p>© Dafiti 2011 – 2026, Todos os direitos reservados.</p>
+            <p>© Crocá 2011 – 2026, Todos os direitos reservados.</p>
             <p>Conheça nossa <span className="font-semibold text-[#616161] underline cursor-pointer">Política de Privacidade</span>.</p>
           </div>
         </div>

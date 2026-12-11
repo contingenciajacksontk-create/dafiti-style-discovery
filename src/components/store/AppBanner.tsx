@@ -5,7 +5,7 @@ export function AppBanner() {
     <section className="w-full">
       <img
         src={bannerApp}
-        alt="Baixe o app Dafiti"
+        alt="Baixe o app Crocá"
         className="w-full h-auto block"
       />
     </section>
