@@ -23,7 +23,9 @@ export default function Index() {
       
       <main>
         <HeroBanner />
-        <HomeProductGrid collectionFilter="sandalia" />
+        <div id="vitrine" className="scroll-mt-20">
+          <HomeProductGrid collectionFilter="sandalia" />
+        </div>
       </main>
 
       <AppBanner />
