@@ -7,9 +7,9 @@
   },
   "mcp": {
     "server": {
-      "name": "dafiti-catalog-mcp",
+      "name": "croca-catalog-mcp",
       "version": "0.1.0",
-      "title": "Dafiti Catalog"
+      "title": "Crocá Catalog"
     },
     "tools": [
       {
